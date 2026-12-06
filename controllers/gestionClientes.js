@@ -134,32 +134,67 @@ function limpiarFormulario() {
 	document.querySelector(".TituloFormulario h3").textContent = "Datos del cliente";
 }
 
+
+
 formulario.addEventListener("submit", evento => {
-	evento.preventDefault();
+    evento.preventDefault();
 
-	const id = document.getElementById("idCliente").value;
-	const cliente = {
-		nombre: document.getElementById("nombreCliente").value.trim(),
-		numero: document.getElementById("numeroCliente").value.trim() || null,
-		correo: document.getElementById("correoCliente").value.trim() || null,
-		direccion: document.getElementById("direccionCliente").value.trim() || null
-	};
-	const guardar = id
-		? callback => actualizarCliente(id, cliente, callback)
-		: callback => crearCliente(cliente, callback);
+    const nombre = document.getElementById("nombreCliente").value.trim();
+    const numero = document.getElementById("numeroCliente").value.trim();
+    const direccion = document.getElementById("direccionCliente").value.trim();
 
-	guardar(error => {
-		if (error) {
-			console.error("Error al guardar cliente:", error);
-			window.alert("No se pudo guardar el cliente.");
-			return;
-		}
+   // Exigir nombre y al menos un apellido
+    const partesNombre = nombre.split(/\s+/).filter(Boolean);
 
-		limpiarFormulario();
-		mostrarFormulario(false);
-		cargarClientes();
-	});
+    if (partesNombre.length < 2) {
+    window.alert("Ingresa el nombre y al menos un apellido del cliente.");
+    document.getElementById("nombreCliente").focus();
+    return;
+    }
+
+    if (!numero) {
+        window.alert("Debes ingresar el teléfono del cliente.");
+        document.getElementById("numeroCliente").focus();
+        return;
+    }
+
+    if (!direccion) {
+        window.alert("Debes ingresar la dirección del cliente.");
+        document.getElementById("direccionCliente").focus();
+        return;
+    }
+
+    if (!formulario.reportValidity()) {
+        return;
+    }
+
+    const id = document.getElementById("idCliente").value;
+
+    const cliente = {
+        nombre,
+        numero,
+        correo: document.getElementById("correoCliente").value.trim() || null,
+        direccion
+    };
+
+    const guardar = id
+        ? callback => actualizarCliente(id, cliente, callback)
+        : callback => crearCliente(cliente, callback);
+
+    guardar(error => {
+        if (error) {
+            console.error("Error al guardar cliente:", error);
+            window.alert("No se pudo guardar el cliente.");
+            return;
+        }
+
+        limpiarFormulario();
+        mostrarFormulario(false);
+        cargarClientes();
+    });
 });
+
+
 
 buscador.addEventListener("input", renderizarClientes);
 botonNuevo.addEventListener("click", () => {
